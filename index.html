@@ -1,389 +1,421 @@
 <!DOCTYPE html>
 <html lang="en">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Power of a Power Rule • Practice</title>
-    <script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
-    <style>
-      :root {
-        --accent: #2563eb;
-      }
-      * {
-        box-sizing: border-box;
-        margin: 0;
-        padding: 0;
-      }
-      html,
-      body {
-        height: 100%;
-        width: 100%;
-        overflow: hidden;
-      }
-      body {
-        background: #f6f7fb;
-        font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial;
-        display: flex;
-        flex-direction: column;
-      }
-      header {
-        flex: 0 0 auto;
-        width: 100%;
-        background: var(--accent);
-        color: white;
-        padding: 8px 16px;
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-        flex-wrap: wrap;
-      }
-      .header-title {
-        font-size: 1.1rem;
-        font-weight: bold;
-      }
-      .stopwatch-container {
-        display: flex;
-        align-items: center;
-        gap: 8px;
-        flex-wrap: wrap;
-      }
-      .stopwatch {
-        background: rgba(255, 255, 255, 0.15);
-        padding: 4px 10px;
-        border-radius: 8px;
-        font-size: 0.85rem;
-        white-space: nowrap;
-      }
-      .timer-btn {
-        padding: 5px 8px;
-        border: none;
-        border-radius: 6px;
-        background: white;
-        color: var(--accent);
-        font-size: 0.8rem;
-        cursor: pointer;
-      }
-      main {
-        flex: 1 1 auto;
-        display: flex;
-        justify-content: center;
-        align-items: center;
-        padding: 8px;
-      }
-      .card {
-        width: 100%;
-        max-width: 600px;
-        background: #fff;
-        border-radius: 16px;
-        padding: 20px;
-        box-shadow: 0 6px 20px rgba(0, 0, 0, 0.1);
-        text-align: center;
-        display: flex;
-        flex-direction: column;
-        justify-content: center;
-        align-items: center;
-      }
-      h2 {
-        font-size: 2rem;
-        margin-bottom: 1rem;
-      }
-      #question {
-        font-size: 2.25rem;
-        margin: 2rem 0;
-        word-break: break-word;
-      }
-      .solution {
-        display: none;
-        margin-top: 10px;
-        font-size: 1.5rem;
-        color: #222;
-        text-align: center;
-      }
-      .btns {
-        display: flex;
-        gap: 8px;
-        justify-content: center;
-        margin-top: 10px;
-        width: 100%;
-      }
-      .btns button {
-        flex: 1 1 50%;
-        max-width: 50%;
-      }
-      button {
-        padding: 8px 12px;
-        border: none;
-        border-radius: 8px;
-        background: var(--accent);
-        color: #fff;
-        font-size: 1.2rem;
-        cursor: pointer;
-        box-shadow: 0 2px 6px rgba(37, 99, 235, 0.35);
-        flex: 1 1 45%;
-        max-width: 200px;
-      }
-      button.secondary {
-        background: #e5e7eb;
-        color: #111;
-        box-shadow: none;
-      }
-      .steps {
-        line-height: 1.4;
-        display: inline-block;
-        text-align: left;
-      }
-      footer {
-        flex: 0 0 auto;
-        width: 100%;
-        background: #e5e7eb;
-        padding: 6px;
-        text-align: center;
-        color: #333;
-        font-size: 0.75rem;
-      }
-      @media (max-width: 768px) {
-        .btns {
-          flex-direction: column;
-        }
-        .btns button {
-          flex: 1 1 100%;
-          max-width: 100%;
-        }
-      }
-      @media (max-width: 480px) {
-        .card {
-          border-radius: 12px;
-          padding: 12px;
-        }
-        #question {
-          font-size: 2rem;
-        }
-        button {
-          font-size: 1.25rem;
-          padding: 8px 8px;
-        }
-      }
-    </style>
-  </head>
-  <body>
-    <header>
-      <div class="header-title">Power of a Power - LVL2</div>
-      <div class="stopwatch-container">
-        <div class="stopwatch" id="stopwatch">00:00</div>
-        <button class="timer-btn" id="startStopBtn" onclick="toggleStopwatch()">
-          Start
-        </button>
-        <button class="timer-btn" onclick="resetStopwatch()">Reset</button>
-      </div>
-    </header>
-
-    <main>
-      <div class="card">
-        <h2>Simplify:</h2>
-        <div id="question" class="question"></div>
-        <div class="btns">
-          <button id="toggleBtn" onclick="toggleSolution()">
-            Show Solution
-          </button>
-          <button class="secondary" onclick="generateQuestion()">
-            New Question
-          </button>
-        </div>
-        <div id="solution" class="solution">
-          <div class="steps" id="steps"></div>
-        </div>
-      </div>
-    </main>
-
-    <footer>© 2025 • Genesis Ruiz - Math Teacher, Sauyo High School</footer>
-
-    <script>
-      // Stopwatch
-      let stopwatchInterval,
-        seconds = 0,
-        running = false;
-      function updateDisplay() {
-        let mins = String(Math.floor(seconds / 60)).padStart(2, "0");
-        let secs = String(seconds % 60).padStart(2, "0");
-        document.getElementById("stopwatch").textContent = `${mins}:${secs}`;
-      }
-      function toggleStopwatch() {
-        const btn = document.getElementById("startStopBtn");
-        if (!running) {
-          stopwatchInterval = setInterval(() => {
-            seconds++;
-            updateDisplay();
-          }, 1000);
-          running = true;
-          btn.textContent = "Stop";
-        } else {
-          clearInterval(stopwatchInterval);
-          running = false;
-          btn.textContent = "Start";
-        }
-      }
-      function resetStopwatch() {
-        clearInterval(stopwatchInterval);
-        running = false;
-        seconds = 0;
-        updateDisplay();
-        document.getElementById("startStopBtn").textContent = "Start";
-      }
-
-      // Helpers
-      function getRandomInt(min, max) {
-        return Math.floor(Math.random() * (max - min + 1)) + min;
-      }
-      function getNonZeroInt(min, max) {
-        let num = 0;
-        while (num === 0) num = getRandomInt(min, max);
-        return num;
-      }
-      function randomVariable() {
-        const letters = "abcdefghijklmnopqrstuvwxyz";
-        return letters[Math.floor(Math.random() * letters.length)];
-      }
-
-      function formatVarPow(variable, k) {
-        if (k === 0) return "1";
-        if (k === 1) return `${variable}`;
-        return `${variable}^{${k}}`;
-      }
-      function formatFinalVarPow(variable, k) {
-        if (k === 0) return "";
-        if (k === 1) return `${variable}`;
-        return `${variable}^{${k}}`;
-      }
-      function joinFactors(factors) {
-        return factors.filter(Boolean).join(" ");
-      }
-
-      // Clean coefficient display in questions
-      function formatCoeffWithVar(a, variable, exp) {
-        if (a === 1) return formatVarPow(variable, exp);
-        if (a === -1) return `-${formatVarPow(variable, exp)}`;
-        return `${a}${formatVarPow(variable, exp)}`;
-      }
-
-      // Generate power of a power question
-      function generateQuestion() {
-        const v = randomVariable();
-        let m = getNonZeroInt(-10, 10);
-        let n = getNonZeroInt(-10, 10);
-        const useCoeff = Math.random() < 0.5;
-
-        let qTex = "";
-        let steps = [];
-
-        if (!useCoeff) {
-          const prod = m * n;
-          qTex = `\\(( ${formatVarPow(v, m)} )^{${n}}\\)`;
-
-          steps.push(`\\(( ${v}^{${m}} )^{${n}}\\)`);
-          steps.push(`\\(= ${v}^{${m}\\cdot${n}}\\)`);
-
-          if (prod > 0) {
-            steps.push(`\\(= ${formatFinalVarPow(v, prod)}\\)`);
-          } else if (prod === 0) {
-            steps.push(`\\(= 1\\)`);
-          } else if (prod === -1) {
-            steps.push(`\\(= \\frac{1}{${v}}\\)`);
-          } else {
-            steps.push(`\\(= \\frac{1}{${formatFinalVarPow(v, -prod)}}\\)`);
-          }
-        } else {
-          let a = getNonZeroInt(-9, 12);
-          const prod = m * n;
-
-          qTex = `\\(( ${formatCoeffWithVar(a, v, m)} )^{${n}}\\)`;
-
-          // step 1
-          steps.push(`\\(( ${formatCoeffWithVar(a, v, m)} )^{${n}}\\)`);
-
-          // step 2 with parentheses if coeff is negative
-          let coeffBaseStep = a < 0 ? `(${a})` : `${a}`;
-          steps.push(
-            `\\(= ${coeffBaseStep}^{${n}} \\cdot (${v}^{${m}})^{${n}}\\)`
-          );
-
-          // step 3
-          steps.push(
-            `\\(= ${coeffBaseStep}^{${n}} \\cdot ${v}^{${m}\\cdot${n}}\\)`
-          );
-
-          // --- Final answer ---
-          let coeffBaseFinal;
-          if (a < 0 && n % 2 === 0) {
-            coeffBaseFinal = `${Math.abs(a)}`;
-          } else if (a < 0) {
-            coeffBaseFinal = `(${a})`;
-          } else {
-            coeffBaseFinal = `${a}`;
-          }
-
-          let numer = [];
-          let denom = [];
-
-          if (n !== 0) {
-            const absN = Math.abs(n);
-            if (n > 0) {
-              if (absN === 1) numer.push(coeffBaseFinal);
-              else numer.push(`${coeffBaseFinal}^{${absN}}`);
-            } else {
-              if (absN === 1) denom.push(coeffBaseFinal);
-              else denom.push(`${coeffBaseFinal}^{${absN}}`);
+    <head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+        <title>Power of a Power Rule • Practice</title>
+        <script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+        <style>
+            :root {
+                --accent: #2563eb;
             }
-          } else {
-            numer.push("1");
-          }
-
-          if (prod !== 0) {
-            const absProd = Math.abs(prod);
-            if (prod > 0) {
-              if (absProd === 1) numer.push(v);
-              else numer.push(formatFinalVarPow(v, absProd));
-            } else {
-              if (absProd === 1) denom.push(v);
-              else denom.push(formatFinalVarPow(v, absProd));
+            * {
+                box-sizing: border-box;
+                margin: 0;
+                padding: 0;
             }
-          }
+            html,
+            body {
+                height: 100%;
+                width: 100%;
+                overflow: hidden;
+            }
+            body {
+                background: #f6f7fb;
+                font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial;
+                display: flex;
+                flex-direction: column;
+            }
+            header {
+                flex: 0 0 auto;
+                width: 100%;
+                background: var(--accent);
+                color: white;
+                padding: 8px 16px;
+                display: flex;
+                justify-content: space-between;
+                align-items: center;
+                flex-wrap: wrap;
+            }
+            .header-title {
+                font-size: 1.1rem;
+                font-weight: bold;
+            }
+            .stopwatch-container {
+                display: flex;
+                align-items: center;
+                gap: 8px;
+                flex-wrap: wrap;
+            }
+            .stopwatch {
+                background: rgba(255, 255, 255, 0.15);
+                padding: 4px 10px;
+                border-radius: 8px;
+                font-size: 0.85rem;
+                white-space: nowrap;
+            }
+            .timer-btn {
+                padding: 5px 8px;
+                border: none;
+                border-radius: 6px;
+                background: white;
+                color: var(--accent);
+                font-size: 0.8rem;
+                cursor: pointer;
+            }
+            main {
+                flex: 1 1 auto;
+                display: flex;
+                justify-content: center;
+                align-items: center;
+                padding: 8px;
+            }
+            .card {
+                width: 100%;
+                max-width: 600px;
+                background: #fff;
+                border-radius: 16px;
+                padding: 20px;
+                box-shadow: 0 6px 20px rgba(0, 0, 0, 0.1);
+                text-align: center;
+                display: flex;
+                flex-direction: column;
+                justify-content: center;
+                align-items: center;
+            }
+            h2 {
+                font-size: 2rem;
+                margin-bottom: 1rem;
+            }
+            #question {
+                font-size: 2.25rem;
+                margin: 2rem 0;
+                word-break: break-word;
+            }
+            .solution {
+                display: none;
+                margin-top: 10px;
+                font-size: 1.5rem;
+                color: #222;
+                text-align: center;
+            }
+            .btns {
+                display: flex;
+                gap: 8px;
+                justify-content: center;
+                margin-top: 10px;
+                width: 100%;
+            }
+            .btns button {
+                flex: 1 1 50%;
+                max-width: 50%;
+            }
+            button {
+                padding: 8px 12px;
+                border: none;
+                border-radius: 8px;
+                background: var(--accent);
+                color: #fff;
+                font-size: 1.2rem;
+                cursor: pointer;
+                box-shadow: 0 2px 6px rgba(37, 99, 235, 0.35);
+                flex: 1 1 45%;
+                max-width: 200px;
+            }
+            button.secondary {
+                background: #e5e7eb;
+                color: #111;
+                box-shadow: none;
+            }
+            .steps {
+                line-height: 1.4;
+                display: inline-block;
+                text-align: left;
+            }
+            footer {
+                flex: 0 0 auto;
+                width: 100%;
+                background: #e5e7eb;
+                padding: 6px;
+                text-align: center;
+                color: #333;
+                font-size: 0.75rem;
+            }
+            @media (max-width: 768px) {
+                .btns {
+                    flex-direction: column;
+                }
+                .btns button {
+                    flex: 1 1 100%;
+                    max-width: 100%;
+                }
+            }
+            @media (max-width: 480px) {
+                .card {
+                    border-radius: 12px;
+                    padding: 12px;
+                }
+                #question {
+                    font-size: 2rem;
+                }
+                button {
+                    font-size: 1.25rem;
+                    padding: 8px 8px;
+                }
+            }
+        </style>
+    </head>
+    <body>
+        <header>
+            <div class="header-title">Power of a Power - LVL2</div>
+            <div class="stopwatch-container">
+                <div class="stopwatch" id="stopwatch">00:00</div>
+                <button
+                    class="timer-btn"
+                    id="startStopBtn"
+                    onclick="toggleStopwatch()"
+                >
+                    Start
+                </button>
+                <button class="timer-btn" onclick="resetStopwatch()">
+                    Reset
+                </button>
+            </div>
+        </header>
 
-          let finalExpr;
-          const numStr = joinFactors(numer.length ? numer : ["1"]);
-          if (denom.length === 0) {
-            finalExpr = numStr;
-          } else {
-            const denStr = joinFactors(denom);
-            finalExpr = `\\frac{${numStr}}{${denStr}}`;
-          }
-          steps.push(`\\(= ${finalExpr}\\)`);
-        }
+        <main>
+            <div class="card">
+                <h2>Simplify:</h2>
+                <div id="question" class="question"></div>
+                <div class="btns">
+                    <button id="toggleBtn" onclick="toggleSolution()">
+                        Show Solution
+                    </button>
+                    <button class="secondary" onclick="generateQuestion()">
+                        New Question
+                    </button>
+                </div>
+                <div id="solution" class="solution">
+                    <div class="steps" id="steps"></div>
+                </div>
+            </div>
+        </main>
 
-        document.getElementById("question").innerHTML = qTex;
-        document.getElementById("steps").innerHTML = steps
-          .map((s) => `<div>${s}</div>`)
-          .join("");
+        <footer>© 2025 • Genesis Ruiz - Math Teacher, Sauyo High School</footer>
 
-        const sol = document.getElementById("solution");
-        sol.style.display = "none";
-        document.getElementById("toggleBtn").textContent = "Show Solution";
+        <script>
+            // Stopwatch
+            let stopwatchInterval,
+                seconds = 0,
+                running = false;
+            function updateDisplay() {
+                let mins = String(Math.floor(seconds / 60)).padStart(2, "0");
+                let secs = String(seconds % 60).padStart(2, "0");
+                document.getElementById(
+                    "stopwatch"
+                ).textContent = `${mins}:${secs}`;
+            }
+            function toggleStopwatch() {
+                const btn = document.getElementById("startStopBtn");
+                if (!running) {
+                    stopwatchInterval = setInterval(() => {
+                        seconds++;
+                        updateDisplay();
+                    }, 1000);
+                    running = true;
+                    btn.textContent = "Stop";
+                } else {
+                    clearInterval(stopwatchInterval);
+                    running = false;
+                    btn.textContent = "Start";
+                }
+            }
+            function resetStopwatch() {
+                clearInterval(stopwatchInterval);
+                running = false;
+                seconds = 0;
+                updateDisplay();
+                document.getElementById("startStopBtn").textContent = "Start";
+            }
 
-        MathJax.typesetPromise();
-      }
+            // Helpers
+            function getRandomInt(min, max) {
+                return Math.floor(Math.random() * (max - min + 1)) + min;
+            }
+            function getNonZeroInt(min, max) {
+                let num = 0;
+                while (num === 0) num = getRandomInt(min, max);
+                return num;
+            }
+            function randomVariable() {
+                const letters = "abcdefghijklmnopqrstuvwxyz";
+                return letters[Math.floor(Math.random() * letters.length)];
+            }
 
-      function toggleSolution() {
-        const sol = document.getElementById("solution");
-        const btn = document.getElementById("toggleBtn");
-        sol.style.display =
-          sol.style.display === "none" || sol.style.display === ""
-            ? "block"
-            : "none";
-        btn.textContent =
-          sol.style.display === "block" ? "Hide Solution" : "Show Solution";
-        MathJax.typesetPromise();
-      }
+            function formatVarPow(variable, k) {
+                if (k === 0) return "1";
+                if (k === 1) return `${variable}`;
+                return `${variable}^{${k}}`;
+            }
+            function formatFinalVarPow(variable, k) {
+                if (k === 0) return "";
+                if (k === 1) return `${variable}`;
+                return `${variable}^{${k}}`;
+            }
+            function joinFactors(factors) {
+                return factors.filter(Boolean).join(" ");
+            }
 
-      generateQuestion();
-    </script>
-  </body>
+            // Clean coefficient display in questions
+            function formatCoeffWithVar(a, variable, exp) {
+                if (a === 1) return formatVarPow(variable, exp);
+                if (a === -1) return `-${formatVarPow(variable, exp)}`;
+                return `${a}${formatVarPow(variable, exp)}`;
+            }
+
+            // Generate power of a power question
+            function generateQuestion() {
+                const v = randomVariable();
+                let m = getNonZeroInt(-10, 10);
+                let n = getNonZeroInt(-10, 10);
+                const useCoeff = Math.random() < 0.5;
+
+                let qTex = "";
+                let steps = [];
+
+                if (!useCoeff) {
+                    const prod = m * n;
+                    qTex = `\\(( ${formatVarPow(v, m)} )^{${n}}\\)`;
+
+                    steps.push(`\\(( ${v}^{${m}} )^{${n}}\\)`);
+
+                    // FIX: use parentheses when n is negative
+                    let multStep = n < 0 ? `(${m})(${n})` : `${m}\\cdot${n}`;
+                    steps.push(`\\(= ${v}^{${multStep}}\\)`);
+
+                    if (prod > 0) {
+                        steps.push(`\\(= ${formatFinalVarPow(v, prod)}\\)`);
+                    } else if (prod === 0) {
+                        steps.push(`\\(= 1\\)`);
+                    } else {
+                        steps.push(`\\(= ${v}^{${prod}}\\)`);
+                        if (prod === -1) {
+                            steps.push(`\\(= \\frac{1}{${v}}\\)`);
+                        } else {
+                            steps.push(
+                                `\\(= \\frac{1}{${formatFinalVarPow(
+                                    v,
+                                    -prod
+                                )}}\\)`
+                            );
+                        }
+                    }
+                } else {
+                    let a = getNonZeroInt(-9, 12);
+                    const prod = m * n;
+
+                    qTex = `\\(( ${formatCoeffWithVar(a, v, m)} )^{${n}}\\)`;
+
+                    // step 1
+                    steps.push(
+                        `\\(( ${formatCoeffWithVar(a, v, m)} )^{${n}}\\)`
+                    );
+
+                    // step 2 with parentheses if coeff is negative
+                    let coeffBaseStep = a < 0 ? `(${a})` : `${a}`;
+                    steps.push(
+                        `\\(= ${coeffBaseStep}^{${n}} \\cdot (${v}^{${m}})^{${n}}\\)`
+                    );
+
+                    // step 3 with fix
+                    let multStepVar = n < 0 ? `(${m})(${n})` : `${m}\\cdot${n}`;
+                    steps.push(
+                        `\\(= ${coeffBaseStep}^{${n}} \\cdot ${v}^{${multStepVar}}\\)`
+                    );
+
+                    // intermediate step: show negative exponent before fraction
+                    if (n < 0 || prod < 0) {
+                        steps.push(
+                            `\\(= ${coeffBaseStep}^{${n}} \\cdot ${v}^{${prod}}\\)`
+                        );
+                    }
+
+                    // --- Final answer ---
+                    let coeffBaseFinal;
+                    if (a < 0 && n % 2 === 0) {
+                        coeffBaseFinal = `${Math.abs(a)}`;
+                    } else if (a < 0) {
+                        coeffBaseFinal = `(${a})`;
+                    } else {
+                        coeffBaseFinal = `${a}`;
+                    }
+
+                    let numer = [];
+                    let denom = [];
+
+                    if (n !== 0) {
+                        const absN = Math.abs(n);
+                        if (n > 0) {
+                            if (absN === 1) numer.push(coeffBaseFinal);
+                            else numer.push(`${coeffBaseFinal}^{${absN}}`);
+                        } else {
+                            if (absN === 1) denom.push(coeffBaseFinal);
+                            else denom.push(`${coeffBaseFinal}^{${absN}}`);
+                        }
+                    } else {
+                        numer.push("1");
+                    }
+
+                    if (prod !== 0) {
+                        const absProd = Math.abs(prod);
+                        if (prod > 0) {
+                            if (absProd === 1) numer.push(v);
+                            else numer.push(formatFinalVarPow(v, absProd));
+                        } else {
+                            if (absProd === 1) denom.push(v);
+                            else denom.push(formatFinalVarPow(v, absProd));
+                        }
+                    }
+
+                    let finalExpr;
+                    const numStr = joinFactors(numer.length ? numer : ["1"]);
+                    if (denom.length === 0) {
+                        finalExpr = numStr;
+                    } else {
+                        const denStr = joinFactors(denom);
+                        finalExpr = `\\frac{${numStr}}{${denStr}}`;
+                    }
+                    steps.push(`\\(= ${finalExpr}\\)`);
+                }
+
+                document.getElementById("question").innerHTML = qTex;
+                document.getElementById("steps").innerHTML = steps
+                    .map(s => `<div>${s}</div>`)
+                    .join("");
+
+                const sol = document.getElementById("solution");
+                sol.style.display = "none";
+                document.getElementById("toggleBtn").textContent =
+                    "Show Solution";
+
+                MathJax.typesetPromise();
+            }
+
+            function toggleSolution() {
+                const sol = document.getElementById("solution");
+                const btn = document.getElementById("toggleBtn");
+                sol.style.display =
+                    sol.style.display === "none" || sol.style.display === ""
+                        ? "block"
+                        : "none";
+                btn.textContent =
+                    sol.style.display === "block"
+                        ? "Hide Solution"
+                        : "Show Solution";
+                MathJax.typesetPromise();
+            }
+
+            generateQuestion();
+        </script>
+    </body>
 </html>
